@@ -1,0 +1,2447 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#111419" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <title>Workout — Meu treino</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0e1116;
+        --panel: #171b23;
+        --panel2: #202630;
+        --line: #323a46;
+        --text: #f3f6fa;
+        --muted: #9ba7b8;
+        --accent: #c7f36b;
+        --accent-dark: #18270b;
+        --danger: #ff8585;
+        --good: #b3ef83;
+        --radius: 19px;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font:
+          16px/1.48 system-ui,
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          sans-serif;
+      }
+      button,
+      input,
+      select,
+      textarea {
+        font: inherit;
+      }
+      button,
+      input,
+      select {
+        min-height: 46px;
+      }
+      button {
+        cursor: pointer;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: var(--panel2);
+        color: var(--text);
+        padding: 10px 14px;
+        font-weight: 650;
+        touch-action: manipulation;
+      }
+      button:hover {
+        filter: brightness(1.14);
+      }
+      button:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+      button:focus-visible,
+      input:focus-visible,
+      select:focus-visible,
+      textarea:focus-visible,
+      a:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+      .primary {
+        background: var(--accent);
+        color: #172008;
+        border-color: var(--accent);
+        font-weight: 800;
+      }
+      .danger {
+        color: var(--danger);
+      }
+      .quiet {
+        background: transparent;
+        border-color: transparent;
+        color: var(--muted);
+      }
+      .small {
+        font-size: 0.87rem;
+        min-height: 40px;
+        padding: 8px 11px;
+      }
+      .full {
+        width: 100%;
+      }
+      .hidden,
+      [hidden] {
+        display: none !important;
+      }
+      a {
+        color: var(--accent);
+        text-decoration: none;
+      }
+      input,
+      select,
+      textarea {
+        background: #11151d;
+        color: var(--text);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 10px;
+        width: 100%;
+        min-width: 0;
+      }
+      input[type="checkbox"] {
+        width: 27px;
+        height: 27px;
+        min-height: 0;
+        accent-color: var(--accent);
+        cursor: pointer;
+      }
+      input[type="number"] {
+        appearance: textfield;
+      }
+      input::-webkit-inner-spin-button {
+        appearance: none;
+      }
+      label {
+        display: block;
+        font-size: 0.87rem;
+        color: var(--muted);
+        font-weight: 650;
+      }
+      label input,
+      label select,
+      label textarea {
+        margin-top: 5px;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: 1.8rem;
+        line-height: 1.1;
+        letter-spacing: -0.05em;
+      }
+      h2 {
+        font-size: 1.45rem;
+        letter-spacing: -0.035em;
+      }
+      h3 {
+        font-size: 1.07rem;
+        line-height: 1.3;
+      }
+      small,
+      .muted {
+        color: var(--muted);
+      }
+      .muted {
+        font-size: 0.88rem;
+      }
+      .good {
+        color: var(--good);
+      }
+      .bad {
+        color: var(--danger);
+      }
+      .row {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+      }
+      .row.wrap {
+        flex-wrap: wrap;
+      }
+      .spread {
+        justify-content: space-between;
+      }
+      .stack {
+        display: grid;
+        gap: 13px;
+      }
+      .grid2 {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+      .card {
+        background: var(--panel);
+        border: 1px solid #262e39;
+        border-radius: var(--radius);
+        padding: 17px;
+        box-shadow: 0 7px 22px #0002;
+      }
+      .section-title {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        padding: 4px 9px;
+        border-radius: 30px;
+        background: var(--panel2);
+        font-size: 0.76rem;
+        color: var(--muted);
+        font-weight: 650;
+      }
+      .pill.accent {
+        color: var(--accent);
+        background: var(--accent-dark);
+      }
+      .status-dot {
+        height: 8px;
+        width: 8px;
+        border-radius: 50%;
+        background: currentColor;
+        display: inline-block;
+        margin-right: 5px;
+      }
+      .stat {
+        background: var(--panel2);
+        padding: 14px;
+        border-radius: 14px;
+      }
+      .stat strong {
+        display: block;
+        font-size: 1.5rem;
+        letter-spacing: -0.04em;
+      }
+      .stat span {
+        font-size: 0.8rem;
+        color: var(--muted);
+      }
+      #app {
+        max-width: 900px;
+        margin: auto;
+        padding: 0 16px calc(100px + env(safe-area-inset-bottom));
+      }
+      header {
+        position: sticky;
+        top: 0;
+        z-index: 9;
+        background: var(--bg);
+        padding: 20px 0 14px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        border-bottom: 1px solid #ffffff09;
+      }
+      header .brand {
+        font-size: 1.8rem;
+        font-weight: 900;
+        letter-spacing: -0.07em;
+      }
+      header .brand b {
+        color: var(--accent);
+      }
+      #who {
+        font-size: 0.79rem;
+        color: var(--muted);
+        max-width: 55vw;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      #settings {
+        font-size: 1.3rem;
+        width: 48px;
+        padding: 7px;
+      }
+      main {
+        padding-top: 18px;
+      }
+      nav {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        z-index: 12;
+        border-top: 1px solid var(--line);
+        background: #141920f5;
+        backdrop-filter: blur(14px);
+        padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+        display: flex;
+        justify-content: center;
+        gap: 7px;
+      }
+      nav button {
+        max-width: 270px;
+        flex: 1;
+        min-height: 62px;
+        display: grid;
+        place-items: center;
+        gap: 1px;
+        background: none;
+        border: none;
+        color: var(--muted);
+        font-size: 0.74rem;
+        letter-spacing: 0.025em;
+      }
+      nav button span {
+        font-size: 1.25rem;
+        line-height: 1;
+      }
+      nav button.active {
+        color: var(--accent);
+        background: #25321b;
+      }
+      .selector {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+      }
+      .selector button {
+        min-height: 68px;
+        display: grid;
+        place-items: center;
+        gap: 2px;
+        font-size: 1.4rem;
+      }
+      .selector button small {
+        font-size: 0.7rem;
+      }
+      .selector button.active {
+        border-color: var(--accent);
+        background: #25321b;
+        color: var(--accent);
+      }
+      .selector button.active small {
+        color: #d5eea9;
+      }
+      .exercise {
+        display: grid;
+        gap: 13px;
+      }
+      .exercise-heading {
+        display: flex;
+        gap: 9px;
+        align-items: flex-start;
+        justify-content: space-between;
+      }
+      .exercise-heading h3 {
+        font-size: 1.1rem;
+      }
+      .target {
+        color: var(--accent);
+        white-space: nowrap;
+        font-weight: 750;
+        font-size: 0.9rem;
+      }
+      .set-head,
+      .set-row {
+        display: grid;
+        grid-template-columns: 28px minmax(0, 1.25fr) minmax(0, 0.85fr) 45px;
+        gap: 8px;
+        align-items: center;
+        text-align: center;
+      }
+      .set-head {
+        color: var(--muted);
+        font-size: 0.72rem;
+        font-weight: 750;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+      .set-row input[type="number"] {
+        text-align: center;
+        font-weight: 750;
+        padding: 8px 2px;
+        min-height: 48px;
+      }
+      .set-row.done {
+        background: #c7f36b0b;
+        border-radius: 12px;
+      }
+      .set-row .check {
+        display: grid;
+        place-items: center;
+      }
+      .set-row .num {
+        color: var(--muted);
+        font-weight: 800;
+      }
+      .adjust {
+        display: flex;
+        gap: 5px;
+        flex-wrap: wrap;
+        justify-content: flex-start;
+      }
+      .adjust button {
+        font-size: 0.79rem;
+        min-height: 41px;
+        flex: 1;
+        padding: 7px 5px;
+      }
+      .weight-adjust {
+        grid-column: 2/4;
+      }
+      .quick {
+        display: grid;
+        gap: 5px;
+      }
+      .exercise-footer {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .exercise-footer button {
+        flex: 1;
+      }
+      .timer {
+        position: sticky;
+        top: 82px;
+        z-index: 8;
+        border: 1px solid #607839;
+        background: #24331b;
+        box-shadow: 0 6px 20px #0006;
+        padding: 11px 13px;
+        border-radius: 15px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 9px;
+      }
+      .timer strong {
+        font-variant-numeric: tabular-nums;
+        font-size: 1.4rem;
+        color: var(--accent);
+      }
+      .progress-track {
+        height: 6px;
+        background: #39454a;
+        border-radius: 30px;
+        overflow: hidden;
+      }
+      .progress-track span {
+        display: block;
+        height: 100%;
+        background: var(--accent);
+        transition: width 0.25s;
+      }
+      #toast {
+        position: fixed;
+        z-index: 30;
+        bottom: calc(90px + env(safe-area-inset-bottom));
+        left: 50%;
+        transform: translateX(-50%);
+        width: min(90vw, 500px);
+        padding: 14px;
+        border: 1px solid var(--line);
+        background: #26313d;
+        border-radius: 13px;
+        box-shadow: 0 8px 32px #0009;
+      }
+      .login {
+        min-height: 100dvh;
+        display: grid;
+        place-items: center;
+        padding: 22px;
+      }
+      .login .card {
+        width: min(100%, 410px);
+        padding: 26px;
+      }
+      .login .mark {
+        display: grid;
+        place-items: center;
+        width: 56px;
+        height: 56px;
+        background: var(--accent);
+        color: #172008;
+        border-radius: 18px;
+        font-size: 30px;
+        font-weight: 900;
+      }
+      .login h1 {
+        font-size: 2.8rem;
+      }
+      .login p {
+        color: var(--muted);
+      }
+      dialog {
+        width: min(calc(100% - 24px), 560px);
+        max-height: 87dvh;
+        overflow: auto;
+        background: var(--panel);
+        color: var(--text);
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        padding: 19px;
+        box-shadow: 0 16px 80px #000b;
+      }
+      dialog::backdrop {
+        background: #000a;
+        backdrop-filter: blur(3px);
+      }
+      .table-scroll {
+        overflow: auto;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.86rem;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 11px 7px;
+        border-bottom: 1px solid var(--line);
+        white-space: nowrap;
+      }
+      th {
+        color: var(--muted);
+        font-size: 0.75rem;
+      }
+      td {
+        vertical-align: top;
+      }
+      .chart {
+        background: #10151c;
+        border-radius: 13px;
+        overflow: hidden;
+        padding: 9px;
+      }
+      .chart svg {
+        width: 100%;
+        height: auto;
+        display: block;
+      }
+      .list-item {
+        padding: 12px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .list-item:last-child {
+        border-bottom: 0;
+      }
+      .measure-values {
+        display: grid;
+        gap: 7px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        font-size: 0.86rem;
+      }
+      .measure-values > div {
+        border-radius: 9px;
+        background: var(--panel2);
+        padding: 8px;
+      }
+      .empty {
+        text-align: center;
+        color: var(--muted);
+        padding: 24px 4px;
+      }
+      .note {
+        font-size: 0.83rem;
+        color: var(--muted);
+        margin-top: 5px;
+      }
+      #finish {
+        min-height: 59px;
+        font-size: 1.06rem;
+      }
+      .error {
+        color: var(--danger);
+        white-space: pre-wrap;
+        font-size: 0.9rem;
+      }
+      #syncStatus {
+        font-size: 0.76rem;
+        cursor: pointer;
+      }
+      .pr {
+        color: #f6cc70;
+      }
+      .inline-field {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+      }
+      .inline-field input {
+        flex: 1;
+      }
+      .icon-btn {
+        width: 45px;
+        padding: 8px;
+      }
+      .divider {
+        border-top: 1px solid var(--line);
+        margin: 3px 0;
+      }
+      .measure-head {
+        display: flex;
+        gap: 9px;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .measure-head button {
+        padding: 6px 9px;
+        min-height: 38px;
+        font-size: 0.78rem;
+      }
+      .list-controls {
+        display: flex;
+        gap: 5px;
+      }
+      .list-controls button {
+        min-width: 40px;
+        padding: 6px;
+        min-height: 40px;
+      }
+      .scroll-label {
+        font-size: 0.78rem;
+        color: var(--muted);
+      }
+      @media (min-width: 740px) {
+        #app {
+          padding-left: 28px;
+          padding-right: 28px;
+        }
+        .exercise {
+          padding: 21px;
+        }
+        .set-row,
+        .set-head {
+          grid-template-columns: 40px minmax(0, 1.2fr) minmax(0, 0.75fr) 58px;
+          gap: 13px;
+        }
+        .exercise-list {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 14px;
+          align-items: start;
+        }
+        .exercise-list .exercise {
+          min-width: 0;
+        }
+        .measure-values {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+        .selector button {
+          min-height: 77px;
+        }
+      }
+      @media (max-width: 350px) {
+        #app {
+          padding-left: 9px;
+          padding-right: 9px;
+        }
+        .card {
+          padding: 12px;
+        }
+        .set-row,
+        .set-head {
+          gap: 5px;
+          grid-template-columns: 22px minmax(0, 1.15fr) minmax(0, 0.85fr) 34px;
+        }
+        .adjust button {
+          font-size: 0.72rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <section id="login" class="login">
+      <div class="card stack">
+        <div class="mark">W</div>
+        <div>
+          <h1>Workout<span style="color: var(--accent)">.</span></h1>
+          <p>Entre na sua conta para acessar seus treinos.</p>
+        </div>
+        <form id="loginForm" class="stack">
+          <label
+            >E-mail<input
+              id="email"
+              type="email"
+              required
+              autocomplete="username"
+              placeholder="seu@email.com" /></label
+          ><label
+            >Senha<input
+              id="password"
+              type="password"
+              required
+              autocomplete="current-password"
+              placeholder="Sua senha" /></label
+          ><button id="loginBtn" class="primary full" type="submit">
+            Entrar
+          </button>
+        </form>
+        <div id="loginError" class="error" role="alert"></div>
+        <small
+          >As contas são criadas pelo administrador. Não há cadastro
+          público.</small
+        >
+      </div>
+    </section>
+    <div id="app" hidden>
+      <header>
+        <div>
+          <div class="brand">Workout<b>.</b></div>
+          <div id="who"></div>
+        </div>
+        <div class="row">
+          <button
+            id="syncStatus"
+            class="quiet small"
+            title="Tentar sincronizar"
+          ></button
+          ><button id="settings" aria-label="Configurações">⚙</button>
+        </div>
+      </header>
+      <main id="main"></main>
+      <nav aria-label="Navegação">
+        <button data-tab="treino" class="active"><span>▤</span>TREINO</button
+        ><button data-tab="progresso"><span>↗</span>PROGRESSO</button
+        ><button data-tab="medidas"><span>◈</span>MEDIDAS</button>
+      </nav>
+    </div>
+    <dialog id="modal"></dialog>
+    <div id="toast" role="status" hidden></div>
+    <input id="importFile" type="file" accept=".json,application/json" hidden />
+    <script>
+      "use strict";
+      // ================= CONFIGURAÇÃO — EDITE AQUI =================
+      const SUPABASE_URL = "https://jewntykkywtauwgmczxp.supabase.co";
+      const SUPABASE_ANON_KEY =
+        "sb_publishable_lE50pEP_EjnHeHlrsFHudA_HTHsS1Qm";
+      const SUPABASE_CDN =
+        "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js";
+      // Os exercícios são copiados para cada conta apenas na primeira inicialização.
+      // Formato: [treino, nome, grupo muscular, equipamento, meta, link opcional].
+      const INITIAL_EXERCISES = [
+        [
+          "A",
+          "Supino inclinado com halteres",
+          "Peito",
+          "halter + banco",
+          "4x8-12",
+        ],
+        ["A", "Crucifixo cross-over", "Peito", "cabo", "3x12-15"],
+        [
+          "A",
+          "Desenvolvimento sentado com halteres",
+          "Ombros",
+          "halter + banco",
+          "3x8-12",
+        ],
+        ["A", "Elevação lateral com halteres", "Ombros", "halter", "3x12-15"],
+        ["A", "Tríceps corda", "Tríceps", "cabo", "3x10-15"],
+        ["A", "Tríceps francês com halter", "Tríceps", "halter", "3x10-12"],
+        ["B", "Puxada alta", "Costas", "cabo", "4x8-12"],
+        [
+          "B",
+          "Remada unilateral (serrote)",
+          "Costas",
+          "halter + banco",
+          "3x10-12 por lado",
+        ],
+        ["B", "Remada baixa no cabo", "Costas", "cabo", "3x10-12"],
+        ["B", "Face pull com corda", "Costas / ombros", "cabo", "3x12-15"],
+        [
+          "B",
+          "Rosca inclinada com halteres",
+          "Bíceps",
+          "halter + banco",
+          "3x10-12",
+        ],
+        ["B", "Rosca direta com barra no cabo", "Bíceps", "cabo", "3x10-12"],
+        [
+          "C",
+          "Agachamento búlgaro com halteres",
+          "Pernas",
+          "halter + banco",
+          "3x8-12 por perna",
+        ],
+        [
+          "C",
+          "Levantamento terra romeno com halteres",
+          "Posteriores",
+          "halter",
+          "3x10-12",
+        ],
+        [
+          "C",
+          "Hip thrust com apoio no banco",
+          "Glúteos",
+          "halter + banco",
+          "3x10-15",
+        ],
+        [
+          "C",
+          "Afundo ou step-up com halteres",
+          "Pernas",
+          "halter + banco",
+          "3x10-12 por perna",
+        ],
+        ["C", "Pallof press", "Abdômen", "cabo", "3x10 por lado"],
+        ["C", "Abdominal no cabo (ajoelhado)", "Abdômen", "cabo", "3x12-15"],
+      ];
+      const WORKOUTS = {
+        A: "Peito, ombro e tríceps",
+        B: "Costas e bíceps",
+        C: "Pernas e abdômen",
+      };
+      const FIELDS = {
+        peso: "Peso (kg)",
+        gordura: "Gordura (%)",
+        pescoco: "Pescoço",
+        ombros: "Ombros",
+        peito: "Peito",
+        cintura: "Cintura",
+        abdomen: "Abdômen",
+        quadril: "Quadril",
+        braco_d: "Braço direito",
+        braco_e: "Braço esquerdo",
+        antebraco: "Antebraço",
+        coxa_d: "Coxa direita",
+        coxa_e: "Coxa esquerda",
+        panturrilha: "Panturrilha",
+      };
+      const TABLES = ["exercises", "sessions", "measurements"];
+      const AUTH_KEY = "workout-auth-v1",
+        ACTIVE_KEY = "workout-active-v1";
+      const $ = (id) => document.getElementById(id);
+      const clone = (o) => JSON.parse(JSON.stringify(o));
+      const uuid = () =>
+        crypto.randomUUID
+          ? crypto.randomUUID()
+          : [...crypto.getRandomValues(new Uint8Array(16))]
+              .map((b, i, a) => {
+                if (i === 6) b = (b & 15) | 64;
+                if (i === 8) b = (b & 63) | 128;
+                return (
+                  ([4, 6, 8, 10].includes(i) ? "-" : "") +
+                  b.toString(16).padStart(2, "0")
+                );
+              })
+              .join("");
+      const esc = (s) =>
+        String(s ?? "").replace(
+          /[&<>"']/g,
+          (c) =>
+            ({
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&#39;",
+            })[c],
+        );
+      const fmt = (n) =>
+        Number(n).toLocaleString("pt-BR", { maximumFractionDigits: 2 });
+      const localDate = (d = new Date()) =>
+        [
+          d.getFullYear(),
+          String(d.getMonth() + 1).padStart(2, "0"),
+          String(d.getDate()).padStart(2, "0"),
+        ].join("-");
+      const dateLabel = (d) =>
+        new Date(d.length === 10 ? d + "T12:00:00" : d).toLocaleDateString(
+          "pt-BR",
+        );
+      const clock = (s) =>
+        [Math.floor(s / 60), s % 60]
+          .map((x) => String(x).padStart(2, "0"))
+          .join(":");
+      const get = (key, fallback) => {
+        try {
+          return JSON.parse(localStorage.getItem(key)) ?? fallback;
+        } catch {
+          return fallback;
+        }
+      };
+      const safeURL = (s) => {
+        try {
+          let u = new URL(s);
+          return /^(https?):$/.test(u.protocol) ? u.href : "";
+        } catch {
+          return "";
+        }
+      };
+      const sortedSessions = () =>
+        [...state.sessions].sort(
+          (a, b) =>
+            new Date(b.date) - new Date(a.date) || b.id.localeCompare(a.id),
+        );
+      const sortedMeasurements = () =>
+        [...state.measurements].sort(
+          (a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id),
+        );
+      const parseTarget = (t) => {
+        let m = String(t).match(/^\s*(\d+)\s*[x×]\s*(\d+)/i);
+        return {
+          sets: Math.min(20, Math.max(1, Number(m?.[1] || 3))),
+          reps: Math.min(999, Math.max(1, Number(m?.[2] || 10))),
+        };
+      };
+      const validNumber = (n, max = 10000) =>
+        n !== "" &&
+        n !== null &&
+        n !== undefined &&
+        Number.isFinite(Number(n)) &&
+        Number(n) >= 0 &&
+        Number(n) <= max;
+      const validSet = (s) =>
+        validNumber(s.weight) &&
+        validNumber(s.reps, 999) &&
+        Number(s.reps) > 0 &&
+        Number.isInteger(Number(s.reps));
+      let client = null,
+        user = null,
+        state = null,
+        tab = "treino",
+        selectedWorkout = "A",
+        choiceTouched = false,
+        preview = null,
+        progressId = "",
+        measureField = "peso",
+        editMeasure = null;
+      let syncJob = null,
+        syncAgain = false,
+        syncError = "",
+        authOnline = false,
+        authEpoch = 0,
+        toastTimer,
+        restTick,
+        audioCtx,
+        loadClientJob = null;
+      const emptyState = () => ({
+        exercises: [],
+        sessions: [],
+        measurements: [],
+        pending: {},
+        draft: null,
+        restSeconds: 90,
+        initialized: false,
+      });
+      const keyFor = (id) => "workout-data-v1:" + id;
+      function toast(message) {
+        $("toast").textContent = message;
+        $("toast").hidden = false;
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => ($("toast").hidden = true), 4500);
+      }
+      function errorMessage(e) {
+        return e?.message || String(e);
+      }
+      function storeState(next = state) {
+        if (!user || !next) return false;
+        try {
+          localStorage.setItem(keyFor(user.id), JSON.stringify(next));
+          state = next;
+          return true;
+        } catch (e) {
+          toast(
+            "Não foi possível gravar no aparelho. Libere espaço antes de continuar.",
+          );
+          return false;
+        }
+      }
+      function change(fn) {
+        let next = clone(state);
+        fn(next);
+        return storeState(next);
+      }
+      function status() {
+        if (!user || !state) return;
+        let count = Object.keys(state.pending).length,
+          label;
+        if (syncError) label = "Erro · tocar";
+        else if (!navigator.onLine)
+          label = count ? "Offline · " + count : "Offline";
+        else if (!authOnline) label = "Reconectar";
+        else if (syncJob) label = "Sincronizando…";
+        else if (count) label = count + " pendente(s)";
+        else label = "Sincronizado";
+        $("syncStatus").textContent = label;
+        $("syncStatus").title = syncError || "Tocar para sincronizar";
+      }
+      function mutation(next, table, row, remove = false) {
+        const id = row.id,
+          k = table + ":" + id;
+        next[table] = next[table].filter((x) => x.id !== id);
+        if (!remove) next[table].push({ ...row, user_id: user.id });
+        next.pending[k] = {
+          table,
+          id,
+          remove,
+          row: remove ? null : { ...row, user_id: user.id },
+          token: uuid(),
+        };
+      }
+      function applyMutations(items) {
+        if (
+          !change((next) =>
+            items.forEach((x) => mutation(next, x.table, x.row, x.remove)),
+          )
+        )
+          return false;
+        status();
+        requestSync();
+        return true;
+      }
+      function workoutExercises(w) {
+        return state.exercises
+          .filter((x) => x.workout === w)
+          .sort((a, b) => a.position - b.position || a.id.localeCompare(b.id));
+      }
+      function seedRows() {
+        let positions = { A: 0, B: 0, C: 0 };
+        return INITIAL_EXERCISES.map(
+          ([
+            workout,
+            name,
+            muscle_group,
+            equipment,
+            target,
+            video_url = "",
+          ]) => ({
+            workout,
+            name,
+            muscle_group,
+            equipment,
+            target,
+            video_url,
+            position: positions[workout]++,
+          }),
+        );
+      }
+      async function makeClient() {
+        if (client) return client;
+        if (!loadClientJob)
+          loadClientJob = (async () => {
+            if (!window.supabase?.createClient) {
+              await new Promise((resolve, reject) => {
+                let script = document.createElement("script");
+                script.src = SUPABASE_CDN;
+                script.async = true;
+                let timer = setTimeout(() => {
+                  script.remove();
+                  reject(
+                    new Error("Biblioteca indisponível. Verifique a conexão."),
+                  );
+                }, 9000);
+                script.onload = () => {
+                  clearTimeout(timer);
+                  resolve();
+                };
+                script.onerror = () => {
+                  clearTimeout(timer);
+                  script.remove();
+                  reject(new Error("Biblioteca indisponível."));
+                };
+                document.head.append(script);
+              });
+            }
+            client = window.supabase.createClient(
+              SUPABASE_URL,
+              SUPABASE_ANON_KEY,
+              {
+                auth: {
+                  storageKey: AUTH_KEY,
+                  persistSession: true,
+                  autoRefreshToken: true,
+                  detectSessionInUrl: false,
+                },
+              },
+            );
+            client.auth.onAuthStateChange((event, session) =>
+              setTimeout(() => {
+                if (event === "SIGNED_OUT") {
+                  if (user && navigator.onLine)
+                    showLogin("Sua sessão terminou. Entre novamente.");
+                  return;
+                }
+                if (session?.user && user && session.user.id === user.id) {
+                  authOnline = true;
+                  status();
+                  if (event === "SIGNED_IN" || event === "TOKEN_REFRESHED")
+                    requestSync();
+                }
+                if (session?.user && user && session.user.id !== user.id)
+                  showLogin(
+                    "A conta foi alterada em outra aba. Entre novamente.",
+                  );
+              }, 0),
+            );
+            return client;
+          })().finally(() => (loadClientJob = null));
+        return loadClientJob;
+      }
+      function showLogin(message = "") {
+        authEpoch++;
+        user = null;
+        state = null;
+        authOnline = false;
+        preview = null;
+        syncError = "";
+        localStorage.removeItem(ACTIVE_KEY);
+        $("app").hidden = true;
+        $("login").hidden = false;
+        $("loginError").textContent = message;
+        closeModal();
+        clearInterval(restTick);
+        restTick = null;
+      }
+      function activate(account, online) {
+        if (user?.id === account.id) {
+          authOnline = online;
+          if (online) requestSync();
+          return;
+        }
+        authEpoch++;
+        user = { id: account.id, email: account.email || "Minha conta" };
+        authOnline = online;
+        syncError = "";
+        state = { ...emptyState(), ...get(keyFor(user.id), {}) };
+        localStorage.setItem(ACTIVE_KEY, JSON.stringify(user));
+        selectedWorkout = state.draft?.workout || nextWorkout();
+        choiceTouched = false;
+        preview = null;
+        tab = "treino";
+        progressId = "";
+        editMeasure = null;
+        $("who").textContent = user.email;
+        $("login").hidden = true;
+        $("app").hidden = false;
+        $("password").value = "";
+        render();
+        status();
+        if (online) requestSync();
+      }
+      async function restoreAuth() {
+        const cached = get(ACTIVE_KEY, null),
+          configured =
+            SUPABASE_URL.includes(".supabase.co") &&
+            !SUPABASE_URL.includes("SEU-PROJETO") &&
+            !SUPABASE_ANON_KEY.includes("SUA_CHAVE");
+        if (!configured) {
+          $("loginError").textContent =
+            "Configure SUPABASE_URL e SUPABASE_ANON_KEY no início do arquivo.";
+          return;
+        }
+        if (!navigator.onLine && cached && get(keyFor(cached.id), null)) {
+          activate(cached, false);
+          return;
+        }
+        try {
+          await makeClient();
+          let { data, error } = await client.auth.getSession();
+          if (error) throw error;
+          if (data.session?.user) {
+            activate(data.session.user, true);
+          } else if (!user) showLogin();
+        } catch (e) {
+          if (!navigator.onLine && cached && get(keyFor(cached.id), null))
+            activate(cached, false);
+          else $("loginError").textContent = errorMessage(e);
+        }
+      }
+      $("loginForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        $("loginError").textContent = "";
+        $("loginBtn").disabled = true;
+        try {
+          if (!navigator.onLine)
+            throw new Error("A primeira entrada precisa de internet.");
+          if (
+            SUPABASE_URL.includes("SEU-PROJETO") ||
+            SUPABASE_ANON_KEY.includes("SUA_CHAVE")
+          )
+            throw new Error("Configure as constantes do Supabase.");
+          await makeClient();
+          let { data, error } = await client.auth.signInWithPassword({
+            email: $("email").value.trim(),
+            password: $("password").value,
+          });
+          if (error) throw error;
+          activate(data.user, true);
+        } catch (e) {
+          $("loginError").textContent = errorMessage(e);
+        } finally {
+          $("loginBtn").disabled = false;
+        }
+      });
+      async function reconnect() {
+        if (!user) {
+          await restoreAuth();
+          return;
+        }
+        if (!navigator.onLine) {
+          status();
+          return;
+        }
+        try {
+          await makeClient();
+          let { data, error } = await client.auth.getSession();
+          if (error) throw error;
+          if (data.session?.user?.id !== user.id) {
+            showLogin("Entre novamente para sincronizar os dados locais.");
+            return;
+          }
+          authOnline = true;
+          syncError = "";
+          requestSync();
+        } catch (e) {
+          authOnline = false;
+          syncError = errorMessage(e);
+          status();
+        }
+      }
+      // ===== Sincronização: fila persistente, UUID estável, confirmação antes de retirar da fila =====
+      async function fetchAll(table, uid) {
+        let result = [];
+        for (let page = 0; ; page++) {
+          let { data, error } = await client
+            .from(table)
+            .select("*")
+            .eq("user_id", uid)
+            .order("id")
+            .range(page * 500, page * 500 + 499);
+          if (error) throw error;
+          result.push(...data);
+          if (data.length < 500) return result;
+        }
+      }
+      function requestSync() {
+        if (!user || !state || !navigator.onLine || !client || !authOnline) {
+          status();
+          return;
+        }
+        if (syncJob) {
+          syncAgain = true;
+          return syncJob;
+        }
+        const uid = user.id,
+          epoch = authEpoch,
+          still = () => user?.id === uid && authEpoch === epoch;
+        syncError = "";
+        syncJob = (async () => {
+          try {
+            if (!state.initialized) {
+              let { error } = await client.rpc("initialize_workouts", {
+                initial_exercises: seedRows(),
+              });
+              if (error) throw error;
+              if (!still()) return;
+              if (!change((s) => (s.initialized = true)))
+                throw new Error("Falha no armazenamento local.");
+            }
+            // Enquanto há alterações, processa as operações uma por vez. Uma edição mais
+            // recente do mesmo ID nunca é removida pela confirmação de uma edição antiga.
+            while (still() && Object.keys(state.pending).length) {
+              let [k, op] = Object.entries(state.pending)[0];
+              let q = client.from(op.table);
+              let result = op.remove
+                ? await q.delete().eq("id", op.id).eq("user_id", uid)
+                : await q.upsert(op.row, { onConflict: "id" });
+              if (result.error) throw result.error;
+              if (!still()) return;
+              if (
+                !change((s) => {
+                  if (s.pending[k]?.token === op.token) delete s.pending[k];
+                })
+              )
+                throw new Error("Não foi possível confirmar a gravação local.");
+            }
+            if (!still()) return;
+            let remote = await Promise.all(TABLES.map((t) => fetchAll(t, uid)));
+            if (!still()) return;
+            // Reaplica alterações locais criadas durante o download; não perde edições offline.
+            if (
+              !change((s) => {
+                TABLES.forEach((t, i) => (s[t] = remote[i]));
+                for (let op of Object.values(s.pending)) {
+                  s[op.table] = s[op.table].filter((r) => r.id !== op.id);
+                  if (!op.remove) s[op.table].push(op.row);
+                }
+              })
+            )
+              throw new Error("Falha no cache local.");
+            if (!state.draft) {
+              if (!choiceTouched) selectedWorkout = nextWorkout();
+              preview = null;
+            }
+            if (
+              !document.activeElement?.matches("input,textarea,select") &&
+              !$("modal").open
+            ) {
+              // Preserve inputs de medição ainda não salvos durante uma atualização de rede.
+              let form = tab === "medidas" ? $("measureForm") : null,
+                unsaved = form ? Object.fromEntries(new FormData(form)) : null;
+              render();
+              if (unsaved && $("measureForm"))
+                for (let [k, v] of Object.entries(unsaved))
+                  $("measureForm").elements[k].value = v;
+            } else updateHeader();
+          } catch (e) {
+            if (still()) {
+              syncError = errorMessage(e);
+              console.warn("Sincronização pendente:", e);
+            }
+          }
+        })().finally(() => {
+          syncJob = null;
+          status();
+          if (syncAgain) {
+            syncAgain = false;
+            if (!syncError && user) requestSync();
+          }
+        });
+        status();
+        return syncJob;
+      }
+      window.addEventListener("online", reconnect);
+      window.addEventListener("offline", () => {
+        authOnline = false;
+        status();
+      });
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden && user && navigator.onLine) reconnect();
+      });
+      setInterval(() => {
+        if (user && navigator.onLine && Object.keys(state.pending).length)
+          reconnect();
+      }, 30000);
+      $("syncStatus").onclick = () => {
+        if (syncError) toast(syncError);
+        reconnect();
+      };
+      function nextWorkout() {
+        let last = sortedSessions()[0]?.workout;
+        return last ? { A: "B", B: "C", C: "A" }[last] || "A" : "A";
+      }
+      function updateHeader() {
+        status();
+        document.querySelectorAll("nav button").forEach((b) => {
+          b.classList.toggle("active", b.dataset.tab === tab);
+          b.setAttribute(
+            "aria-current",
+            b.dataset.tab === tab ? "page" : "false",
+          );
+        });
+      }
+      function render() {
+        if (!user) return;
+        updateHeader();
+        if (tab === "treino") renderTraining();
+        else if (tab === "progresso") renderProgress();
+        else renderMeasures();
+        updateTimer();
+      }
+      document.querySelectorAll("nav button").forEach(
+        (b) =>
+          (b.onclick = () => {
+            tab = b.dataset.tab;
+            render();
+            window.scrollTo(0, 0);
+          }),
+      );
+      function closeModal() {
+        if ($("modal").open) $("modal").close();
+      }
+      function modal(html) {
+        $("modal").innerHTML = html;
+        if (!$("modal").open) $("modal").showModal();
+      }
+      function historyFor(id) {
+        return sortedSessions()
+          .flatMap((s) =>
+            (s.data?.exercises || [])
+              .filter((e) => e.id === id)
+              .map((e) => ({
+                session: s,
+                exercise: e,
+                sets: (e.sets || []).filter(validSet),
+              })),
+          )
+          .filter((x) => x.sets.length);
+      }
+      function epley(s) {
+        return Number(s.weight) * (1 + Number(s.reps) / 30);
+      }
+      function records(id) {
+        let sets = historyFor(id).flatMap((x) => x.sets);
+        return sets.length
+          ? {
+              weight: Math.max(...sets.map((s) => Number(s.weight))),
+              rm: Math.max(...sets.map(epley)),
+            }
+          : null;
+      }
+      function makePreview(w) {
+        return {
+          id: uuid(),
+          workout: w,
+          startedAt: null,
+          restUntil: null,
+          exercises: workoutExercises(w).map((e) => {
+            let last = historyFor(e.id)[0]?.sets || [],
+              meta = parseTarget(e.target);
+            return {
+              ...e,
+              observation: historyFor(e.id)[0]?.exercise.observation || "",
+              sets: Array.from({ length: meta.sets }, (_, i) => ({
+                weight: last[i]?.weight ?? last.at(-1)?.weight ?? "",
+                reps: last[i]?.reps ?? last.at(-1)?.reps ?? meta.reps,
+                done: false,
+              })),
+            };
+          }),
+        };
+      }
+      function currentDraft() {
+        if (state.draft) return state.draft;
+        if (!preview || preview.workout !== selectedWorkout)
+          preview = makePreview(selectedWorkout);
+        return preview;
+      }
+      function changeDraft(fn) {
+        const source = clone(currentDraft());
+        if (!source.startedAt) source.startedAt = new Date().toISOString();
+        fn(source);
+        if (!change((s) => (s.draft = source))) return false;
+        preview = null;
+        return true;
+      }
+      function exerciseById(id) {
+        return currentDraft().exercises.find((e) => e.id === id);
+      }
+      function countDraft(d) {
+        let sets = d.exercises.flatMap((e) => e.sets);
+        return {
+          total: sets.length,
+          done: sets.filter((s) => s.done && validSet(s)).length,
+        };
+      }
+      function renderTraining() {
+        let d = currentDraft(),
+          count = countDraft(d),
+          suggested = nextWorkout();
+        $("main").innerHTML =
+          `<div class="stack"><div class="section-title"><div><h2>Seu treino</h2><p class="muted">Próximo sugerido: Treino ${suggested}</p></div><button id="manage" class="small">Editar treino</button></div>
+ <div class="selector">${Object.keys(WORKOUTS)
+   .map(
+     (w) =>
+       `<button data-workout="${w}" class="${selectedWorkout === w ? "active" : ""}">${w}<small>${w === "A" ? "Peito · tríceps" : w === "B" ? "Costas · bíceps" : "Pernas · abdômen"}</small></button>`,
+   )
+   .join("")}</div>
+ <div class="card stack"><div class="row spread"><div><h3>Treino ${d.workout}</h3><small>${WORKOUTS[d.workout]}</small></div><span id="elapsed" class="pill accent">${d.startedAt ? "00:00" : "Não iniciado"}</span></div><div class="progress-track"><span id="completionBar" style="width:${count.total ? (count.done / count.total) * 100 : 0}%"></span></div><div class="row spread"><small id="completionText">${count.done} de ${count.total} séries feitas</small>${d.startedAt ? '<button id="discard" class="quiet small danger">Descartar treino</button>' : '<button id="start" class="small primary">Iniciar treino</button>'}</div></div>
+ <div id="restTimer" class="timer" hidden><div><small>Descanso</small><div><strong id="restTime">01:30</strong></div></div><div class="row"><button id="plusRest" class="small">+15s</button><button id="skipRest" class="small">Pular</button></div></div>
+ <div class="exercise-list stack">${d.exercises.map(renderExercise).join("") || '<div class="card empty">Nenhum exercício neste treino. Use Editar treino para adicionar.</div>'}</div>
+ <button id="finish" class="primary full" ${count.done ? "" : "disabled"}>Finalizar treino</button><p class="note">Peso em kg. Em exercícios unilaterais, registre reps por lado e use a mesma convenção de carga em todos os treinos.</p></div>`;
+        document.querySelectorAll("[data-workout]").forEach(
+          (b) =>
+            (b.onclick = () => {
+              let w = b.dataset.workout;
+              if (w === selectedWorkout) return;
+              if (
+                state.draft &&
+                !confirm("Descartar o treino em andamento e trocar de treino?")
+              )
+                return;
+              if (state.draft && !change((s) => (s.draft = null))) return;
+              selectedWorkout = w;
+              choiceTouched = true;
+              preview = null;
+              render();
+            }),
+        );
+        $("manage").onclick = manageExercises;
+        if ($("start"))
+          $("start").onclick = () => {
+            if (!d.exercises.length)
+              return toast("Adicione exercícios primeiro.");
+            if (changeDraft(() => {})) render();
+          };
+        if ($("discard"))
+          $("discard").onclick = () => {
+            if (
+              confirm("Descartar todas as séries do treino em andamento?") &&
+              change((s) => (s.draft = null))
+            ) {
+              preview = null;
+              render();
+            }
+          };
+        $("plusRest").onclick = () => {
+          if (
+            changeDraft(
+              (x) =>
+                (x.restUntil = Math.max(Date.now(), x.restUntil || 0) + 15000),
+            )
+          )
+            updateTimer();
+        };
+        $("skipRest").onclick = () => {
+          if (changeDraft((x) => (x.restUntil = null))) updateTimer();
+        };
+        $("finish").onclick = finishWorkout;
+        bindTraining();
+      }
+      function renderExercise(e) {
+        let last = historyFor(e.id)[0]?.sets || [],
+          best = last.length
+            ? last.reduce((a, b) =>
+                Number(b.weight) > Number(a.weight) ? b : a,
+              )
+            : null,
+          pr = records(e.id);
+        let link =
+          safeURL(e.video_url) ||
+          "https://www.youtube.com/results?search_query=" +
+            encodeURIComponent("como fazer " + e.name).replace(/%20/g, "+");
+        return `<article class="card exercise" data-exercise="${e.id}"><div class="exercise-heading"><div><h3>${esc(e.name)}</h3><small>${esc(e.equipment)} · ${esc(e.muscle_group)}</small></div><span class="target">${esc(e.target)}</span></div>
+ <div class="row spread wrap"><a href="${esc(link)}" target="_blank" rel="noopener noreferrer">▶ Ver como fazer</a>${best ? `<small>Última vez: ${fmt(best.weight)}kg × ${fmt(best.reps)}</small>` : ""}</div>
+ ${pr ? `<small class="pr">🏆 PR: ${fmt(pr.weight)} kg · 1RM ${fmt(pr.rm)} kg</small>` : ""}
+ <div class="set-head"><span>#</span><span>Peso (kg)</span><span>Reps</span><span>Feita</span></div>
+ ${e.sets.map((s, i) => `<div class="set-row ${s.done ? "done" : ""}" data-set="${i}"><span class="num">${i + 1}</span><input aria-label="Peso da série ${i + 1}" data-field="weight" type="number" min="0" max="10000" step="any" inputmode="decimal" value="${esc(s.weight)}"><input aria-label="Repetições da série ${i + 1}" data-field="reps" type="number" min="1" max="999" step="1" inputmode="numeric" value="${esc(s.reps)}"><div class="check"><input aria-label="Série ${i + 1} feita" data-field="done" type="checkbox" ${s.done ? "checked" : ""}></div><div class="weight-adjust adjust">${[-2.5, -1, 1, 2.5].map((x) => `<button data-adjust="${x}" type="button">${x > 0 ? "+" : ""}${fmt(x)} kg</button>`).join("")}</div></div>`).join("")}
+ <div class="exercise-footer"><button data-add class="small">+ Série</button><button data-remove class="small" ${e.sets.length <= 1 ? "disabled" : ""}>− Série</button></div>
+ <label>Observação<input data-observation maxlength="160" value="${esc(e.observation || "")}" placeholder="Ex.: banco no 3º furo"></label></article>`;
+      }
+      function bindTraining() {
+        document.querySelectorAll("[data-exercise]").forEach((card) => {
+          let id = card.dataset.exercise;
+          card.querySelectorAll("[data-set]").forEach((row) => {
+            const i = Number(row.dataset.set),
+              weight = row.querySelector("[data-field=weight]"),
+              reps = row.querySelector("[data-field=reps]"),
+              done = row.querySelector("[data-field=done]");
+            for (let input of [weight, reps])
+              input.oninput = () => {
+                let field = input.dataset.field;
+                if (
+                  changeDraft((d) => {
+                    let s = d.exercises.find((x) => x.id === id).sets[i];
+                    s[field] = input.value === "" ? "" : Number(input.value);
+                    if (!validSet(s)) s.done = false;
+                  })
+                ) {
+                  done.checked = exerciseById(id).sets[i].done;
+                  row.classList.toggle("done", done.checked);
+                  updateTrainingCounts();
+                }
+              };
+            done.onchange = () => {
+              let s = exerciseById(id).sets[i];
+              if (done.checked && !validSet(s)) {
+                done.checked = false;
+                toast(
+                  "Preencha peso válido (0 para peso corporal) e repetições.",
+                );
+                return;
+              }
+              if (done.checked) unlockAudio();
+              if (
+                changeDraft((d) => {
+                  let x = d.exercises.find((e) => e.id === id).sets[i];
+                  x.done = done.checked;
+                  if (done.checked)
+                    d.restUntil = Date.now() + state.restSeconds * 1000;
+                })
+              ) {
+                row.classList.toggle("done", done.checked);
+                updateTrainingCounts();
+                updateTimer();
+                if (done.checked) {
+                  let prior = records(id);
+                  if (
+                    prior &&
+                    (Number(s.weight) > prior.weight ||
+                      epley(s) > prior.rm + 0.00001)
+                  )
+                    toast("🏆 Possível novo recorde pessoal!");
+                }
+              } else done.checked = !done.checked;
+            };
+            row.querySelectorAll("[data-adjust]").forEach(
+              (b) =>
+                (b.onclick = () => {
+                  let v = Math.max(
+                    0,
+                    Math.min(
+                      10000,
+                      (Number(weight.value) || 0) + Number(b.dataset.adjust),
+                    ),
+                  );
+                  weight.value = String(Math.round(v * 100) / 100);
+                  weight.oninput();
+                }),
+            );
+          });
+          card.querySelector("[data-add]").onclick = () => {
+            if (exerciseById(id).sets.length >= 20)
+              return toast("Limite: 20 séries por exercício.");
+            if (
+              changeDraft((d) => {
+                let e = d.exercises.find((x) => x.id === id),
+                  last = e.sets.at(-1);
+                e.sets.push({ ...last, done: false });
+              })
+            )
+              render();
+          };
+          card.querySelector("[data-remove]").onclick = () => {
+            let e = exerciseById(id);
+            if (
+              e.sets.length <= 1 ||
+              (e.sets.at(-1).done &&
+                !confirm("Remover a última série já concluída?"))
+            )
+              return;
+            if (
+              changeDraft((d) =>
+                d.exercises.find((x) => x.id === id).sets.pop(),
+              )
+            )
+              render();
+          };
+          card.querySelector("[data-observation]").oninput = (ev) => {
+            changeDraft(
+              (d) =>
+                (d.exercises.find((x) => x.id === id).observation =
+                  ev.target.value),
+            );
+            updateTrainingCounts();
+          };
+        });
+      }
+      function updateTrainingCounts() {
+        let d = currentDraft(),
+          c = countDraft(d);
+        if ($("completionText"))
+          $("completionText").textContent =
+            c.done + " de " + c.total + " séries feitas";
+        if ($("completionBar"))
+          $("completionBar").style.width =
+            (c.total ? (c.done / c.total) * 100 : 0) + "%";
+        if ($("finish")) $("finish").disabled = !c.done;
+        if (d.startedAt && $("start")) {
+          $("start").outerHTML =
+            '<button id="discard" class="quiet small danger">Descartar treino</button>';
+          $("discard").onclick = () => {
+            if (
+              confirm("Descartar treino em andamento?") &&
+              change((s) => (s.draft = null))
+            ) {
+              preview = null;
+              render();
+            }
+          };
+        }
+        updateTimer();
+      }
+      function unlockAudio() {
+        try {
+          audioCtx =
+            audioCtx ||
+            new (window.AudioContext || window.webkitAudioContext)();
+          audioCtx.resume().catch(() => {});
+        } catch {}
+      }
+      function alarm() {
+        try {
+          navigator.vibrate?.([250, 100, 250]);
+          if (audioCtx?.state === "running") {
+            let osc = audioCtx.createOscillator(),
+              gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.frequency.value = 730;
+            gain.gain.value = 0.12;
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.38);
+          }
+        } catch {}
+        toast("Descanso concluído!");
+      }
+      function updateTimer() {
+        if (!state) return;
+        let d = state.draft,
+          rest = $("restTimer"),
+          elapsed = $("elapsed");
+        if (elapsed)
+          elapsed.textContent = d?.startedAt
+            ? clock(
+                Math.max(
+                  0,
+                  Math.floor((Date.now() - new Date(d.startedAt)) / 1000),
+                ),
+              )
+            : "Não iniciado";
+        if (d?.restUntil && d.restUntil <= Date.now()) {
+          if (
+            change((s) => {
+              s.draft.restUntil = null;
+            })
+          )
+            alarm();
+          d = state.draft;
+        }
+        if (rest) {
+          rest.hidden = !d?.restUntil;
+          if (d?.restUntil)
+            $("restTime").textContent = clock(
+              Math.max(0, Math.ceil((d.restUntil - Date.now()) / 1000)),
+            );
+        }
+        if (!restTick && user) restTick = setInterval(updateTimer, 500);
+      }
+      function finishWorkout() {
+        let d = state.draft;
+        if (!d) return;
+        let incomplete = d.exercises.some((e) => e.sets.some((s) => !s.done));
+        if (
+          incomplete &&
+          !confirm(
+            "Salvar somente as séries concluídas? As demais não entrarão no histórico.",
+          )
+        )
+          return;
+        let exercises = d.exercises
+          .map((e) => ({
+            id: e.id,
+            name: e.name,
+            muscle_group: e.muscle_group,
+            equipment: e.equipment,
+            target: e.target,
+            observation: e.observation || "",
+            sets: e.sets
+              .filter((s) => s.done && validSet(s))
+              .map((s) => ({ weight: Number(s.weight), reps: Number(s.reps) })),
+          }))
+          .filter((e) => e.sets.length);
+        if (!exercises.length) return toast("Conclua pelo menos uma série.");
+        let volume = exercises.reduce(
+            (total, e) =>
+              total + e.sets.reduce((t, s) => t + s.weight * s.reps, 0),
+            0,
+          ),
+          prs = [];
+        for (let e of exercises) {
+          let previous = records(e.id),
+            weight = Math.max(...e.sets.map((s) => s.weight)),
+            rm = Math.max(...e.sets.map(epley));
+          if (
+            previous &&
+            (weight > previous.weight || rm > previous.rm + 0.00001)
+          )
+            prs.push({
+              id: e.id,
+              name: e.name,
+              weight,
+              rm,
+              weightPR: weight > previous.weight,
+              rmPR: rm > previous.rm + 0.00001,
+            });
+        }
+        const date = new Date().toISOString(),
+          duration_sec = Math.max(
+            0,
+            Math.round((Date.now() - new Date(d.startedAt)) / 1000),
+          );
+        let row = {
+          id: d.id,
+          user_id: user.id,
+          date,
+          workout: d.workout,
+          duration_sec,
+          data: { version: 1, exercises, volume, prs },
+        };
+        // Grava sessão e limpa rascunho no mesmo snapshot local: sem duplicatas após recarregar.
+        if (
+          !change((s) => {
+            mutation(s, "sessions", row);
+            s.draft = null;
+          })
+        )
+          return;
+        selectedWorkout = nextWorkout();
+        choiceTouched = false;
+        preview = null;
+        render();
+        requestSync();
+        modal(
+          `<div class="stack"><span class="pill accent">Treino concluído</span><h2>Bom trabalho!</h2><p class="muted">Treino ${row.workout} · ${dateLabel(date)}</p><div class="grid2"><div class="stat"><strong>${fmt(volume)} kg</strong><span>Volume registrado</span></div><div class="stat"><strong>${clock(duration_sec)}</strong><span>Duração</span></div><div class="stat"><strong>${exercises.reduce((n, e) => n + e.sets.length, 0)}</strong><span>Séries</span></div><div class="stat"><strong>${prs.length}</strong><span>Exercícios com PR</span></div></div>${prs.map((p) => `<p class="pr">🏆 ${esc(p.name)} — ${p.weightPR ? fmt(p.weight) + " kg" : ""} ${p.rmPR ? "· 1RM " + fmt(p.rm) + " kg" : ""}</p>`).join("")}<p class="muted">Treino salvo no aparelho. A sincronização ocorre automaticamente.</p><button class="primary full" id="summaryClose">Concluir</button></div>`,
+        );
+        $("summaryClose").onclick = closeModal;
+      }
+      // ===== Editor das fichas de treino =====
+      function manageExercises() {
+        let w = selectedWorkout,
+          items = workoutExercises(w);
+        modal(`<div class="stack"><div class="row spread"><h2>Editar treino ${w}</h2><button class="quiet icon-btn" id="closeManage" aria-label="Fechar">✕</button></div>${state.draft ? '<p class="note">Alterações na ficha valem para o próximo treino; o treino em andamento é preservado.</p>' : ""}
+ <div>${items.map((e, i) => `<div class="list-item row spread"><div><strong>${esc(e.name)}</strong><div class="muted">${esc(e.target)} · ${esc(e.equipment)}</div></div><div class="list-controls"><button data-up="${e.id}" aria-label="Subir" ${i === 0 ? "disabled" : ""}>↑</button><button data-down="${e.id}" aria-label="Descer" ${i === items.length - 1 ? "disabled" : ""}>↓</button><button data-edit-ex="${e.id}" aria-label="Editar">✎</button><button data-del-ex="${e.id}" class="danger" aria-label="Excluir">×</button></div></div>`).join("") || '<p class="empty">Ficha vazia.</p>'}</div><button class="primary full" id="addExercise">+ Novo exercício</button></div>`);
+        $("closeManage").onclick = () => {
+          closeModal();
+          if (!state.draft) preview = null;
+          render();
+        };
+        $("addExercise").onclick = () => exerciseForm(null, w);
+        $("modal")
+          .querySelectorAll("[data-edit-ex]")
+          .forEach(
+            (b) =>
+              (b.onclick = () =>
+                exerciseForm(
+                  items.find((x) => x.id === b.dataset.editEx),
+                  w,
+                )),
+          );
+        $("modal")
+          .querySelectorAll("[data-del-ex]")
+          .forEach(
+            (b) =>
+              (b.onclick = () => {
+                let e = items.find((x) => x.id === b.dataset.delEx);
+                if (
+                  confirm(
+                    "Excluir " +
+                      e.name +
+                      " da ficha? O histórico continuará disponível.",
+                  ) &&
+                  applyMutations([{ table: "exercises", row: e, remove: true }])
+                ) {
+                  preview = null;
+                  manageExercises();
+                  render();
+                }
+              }),
+          );
+        function move(id, step) {
+          let index = items.findIndex((e) => e.id === id),
+            dest = index + step;
+          if (dest < 0 || dest >= items.length) return;
+          [items[index], items[dest]] = [items[dest], items[index]];
+          if (
+            applyMutations(
+              items.map((e, i) => ({
+                table: "exercises",
+                row: { ...e, position: i },
+              })),
+            )
+          ) {
+            preview = null;
+            render();
+            manageExercises();
+          }
+        }
+        $("modal")
+          .querySelectorAll("[data-up]")
+          .forEach((b) => (b.onclick = () => move(b.dataset.up, -1)));
+        $("modal")
+          .querySelectorAll("[data-down]")
+          .forEach((b) => (b.onclick = () => move(b.dataset.down, 1)));
+      }
+      function exerciseForm(e, w) {
+        modal(`<form id="exerciseForm" class="stack"><div class="row spread"><h2>${e ? "Editar exercício" : "Novo exercício"}</h2><button type="button" id="backManage" class="quiet icon-btn" aria-label="Voltar">←</button></div>
+ <label>Nome<input name="name" required maxlength="120" value="${esc(e?.name || "")}"></label>
+ <label>Grupo muscular<input name="muscle_group" required maxlength="80" value="${esc(e?.muscle_group || "")}" placeholder="Ex.: Peito"></label>
+ <label>Equipamento<input name="equipment" required maxlength="80" value="${esc(e?.equipment || "")}" placeholder="Ex.: halter + banco"></label>
+ <label>Meta de séries × reps<input name="target" required maxlength="50" value="${esc(e?.target || "3x10-12")}" placeholder="3x10-12"></label>
+ <label>Link de vídeo/GIF (opcional)<input name="video_url" type="url" maxlength="2000" value="${esc(e?.video_url || "")}" placeholder="https://..."></label>
+ <button type="submit" class="primary full">Salvar exercício</button></form>`);
+        $("backManage").onclick = manageExercises;
+        $("exerciseForm").onsubmit = (ev) => {
+          ev.preventDefault();
+          let f = Object.fromEntries(new FormData(ev.target));
+          for (let k of Object.keys(f)) f[k] = String(f[k]).trim();
+          if (!f.name || !f.muscle_group || !f.equipment)
+            return toast("Preencha os campos obrigatórios.");
+          let m = f.target.match(
+            /^(\d+)\s*[x×]\s*(\d+)(?:\s*-\s*(\d+))?(?:\s+.*)?$/i,
+          );
+          if (
+            !m ||
+            Number(m[1]) < 1 ||
+            Number(m[1]) > 20 ||
+            Number(m[2]) < 1 ||
+            Number(m[2]) > 999 ||
+            (m[3] && (Number(m[3]) < Number(m[2]) || Number(m[3]) > 999))
+          )
+            return toast("Meta inválida. Use, por exemplo, 3x10-12.");
+          if (f.video_url && !safeURL(f.video_url))
+            return toast("Use um endereço http:// ou https://.");
+          let row = {
+            id: e?.id || uuid(),
+            user_id: user.id,
+            workout: w,
+            ...f,
+            position:
+              e?.position ??
+              Math.max(-1, ...workoutExercises(w).map((x) => x.position)) + 1,
+          };
+          if (applyMutations([{ table: "exercises", row }])) {
+            preview = null;
+            render();
+            manageExercises();
+          }
+        };
+      }
+      // ===== Progresso: gráficos SVG, histórico e PR =====
+      function exerciseOptions() {
+        let map = new Map(
+          state.exercises.map((e) => [e.id, { id: e.id, name: e.name }]),
+        );
+        for (let s of sortedSessions())
+          for (let e of s.data?.exercises || [])
+            if (!map.has(e.id))
+              map.set(e.id, { id: e.id, name: e.name + " (histórico)" });
+        return [...map.values()].sort((a, b) =>
+          a.name.localeCompare(b.name, "pt-BR"),
+        );
+      }
+      function chart(points, unit) {
+        if (!points.length)
+          return '<div class="empty">Ainda não há dados para o gráfico.</div>';
+        const W = 640,
+          H = 240,
+          L = 63,
+          R = 22,
+          T = 22,
+          B = 48,
+          P = W - L - R,
+          Q = H - T - B,
+          values = points.map((p) => p.y);
+        let min = Math.min(...values),
+          max = Math.max(...values);
+        let pad = Math.max((max - min) * 0.12, max * 0.025, 0.5);
+        min = Math.max(0, min - pad);
+        max += pad;
+        if (max === min) max = min + 1;
+        let time = points.map((p) =>
+            new Date(
+              p.date.length === 10 ? p.date + "T12:00:00" : p.date,
+            ).getTime(),
+          ),
+          lo = Math.min(...time),
+          hi = Math.max(...time);
+        const px = (i) =>
+            hi === lo ? L + P / 2 : L + (P * (time[i] - lo)) / (hi - lo),
+          py = (y) => T + Q * (1 - (y - min) / (max - min));
+        let grid = Array.from({ length: 5 }, (_, i) => {
+          let y = T + (Q * i) / 4;
+          return `<line x1="${L}" y1="${y}" x2="${W - R}" y2="${y}" stroke="#303a45" stroke-dasharray="3 4"/><text x="${L - 8}" y="${y + 4}" font-size="12" text-anchor="end" fill="#a4b1bf">${esc(fmt(max - ((max - min) * i) / 4))}</text>`;
+        }).join("");
+        let indices = [
+          ...new Set([
+            0,
+            Math.floor((points.length - 1) / 2),
+            points.length - 1,
+          ]),
+        ].filter(
+          (n, i, a) =>
+            i === 0 ||
+            time[n] - time[a[i - 1]] > (hi - lo) * 0.17 ||
+            n === points.length - 1,
+        );
+        if (hi === lo) indices = [0];
+        return `<div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Gráfico de evolução em ${esc(unit)}"><text x="${L}" y="13" fill="#a4b1bf" font-size="12">${esc(unit)}</text>${grid}<polyline fill="none" stroke="#c7f36b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="${points.map((p, i) => px(i) + "," + py(p.y)).join(" ")}"/>${points.map((p, i) => `<circle cx="${px(i)}" cy="${py(p.y)}" r="4.5" fill="#c7f36b"><title>${esc(dateLabel(p.date))}: ${fmt(p.y)} ${esc(unit)}</title></circle>`).join("")}${indices.map((i, j) => `<text x="${px(i)}" y="${H - 17}" text-anchor="${indices.length === 1 ? "middle" : j === 0 ? "start" : j === indices.length - 1 ? "end" : "middle"}" font-size="12" fill="#a4b1bf">${esc(dateLabel(points[i].date))}</text>`).join("")}</svg></div>`;
+      }
+      function renderProgress() {
+        let options = exerciseOptions();
+        if (!options.some((e) => e.id === progressId))
+          progressId = options[0]?.id || "";
+        let hist = progressId ? historyFor(progressId) : [],
+          rec = progressId ? records(progressId) : null,
+          all = sortedSessions(),
+          today = new Date(),
+          startWeek = new Date(today);
+        startWeek.setHours(0, 0, 0, 0);
+        startWeek.setDate(startWeek.getDate() - ((startWeek.getDay() + 6) % 7));
+        let monthStart = new Date(today.getFullYear(), today.getMonth(), 1);
+        let week = all.filter(
+            (s) => new Date(s.date) >= startWeek && new Date(s.date) <= today,
+          ).length,
+          month = all.filter(
+            (s) => new Date(s.date) >= monthStart && new Date(s.date) <= today,
+          ).length;
+        // Agrupa carga máxima no dia para o gráfico; tabela mantém cada sessão.
+        let byDate = new Map();
+        for (let h of hist) {
+          let day = localDate(new Date(h.session.date)),
+            max = Math.max(...h.sets.map((s) => Number(s.weight)));
+          byDate.set(day, Math.max(max, byDate.get(day) ?? 0));
+        }
+        let points = [...byDate]
+          .sort(([a], [b]) => a.localeCompare(b))
+          .map(([date, y]) => ({ date, y }));
+        $("main").innerHTML =
+          `<div class="stack"><h2>Progresso</h2><div class="grid2"><div class="card stat"><strong>${week}</strong><span>Treinos nesta semana</span></div><div class="card stat"><strong>${month}</strong><span>Treinos neste mês</span></div></div>
+ <div class="card stack"><label>Exercício<select id="progressSelect">${options.map((e) => `<option value="${e.id}" ${e.id === progressId ? "selected" : ""}>${esc(e.name)}</option>`).join("") || '<option value="">Nenhum exercício</option>'}</select></label>
+ <h3>Evolução da carga máxima</h3>${chart(points, "kg")}<div class="grid2"><div class="stat"><span>🏆 Maior peso</span><strong>${rec ? fmt(rec.weight) + " kg" : "—"}</strong></div><div class="stat"><span>1RM estimado</span><strong>${rec ? fmt(rec.rm) + " kg" : "—"}</strong></div></div><p class="note">1RM de Epley = carga × (1 + reps/30). É apenas uma estimativa.</p>
+ <h3>Histórico do exercício</h3>${
+   hist.length
+     ? `<div class="table-scroll"><table><thead><tr><th>Data</th><th>Melhores séries</th><th>Máx. kg</th><th>1RM</th></tr></thead><tbody>${hist
+         .map((h) => {
+           let sets = [...h.sets].sort((a, b) => epley(b) - epley(a));
+           return `<tr><td>${dateLabel(h.session.date)}</td><td>${sets
+             .slice(0, 3)
+             .map((s) => fmt(s.weight) + " × " + fmt(s.reps))
+             .join(
+               "<br>",
+             )}</td><td>${fmt(Math.max(...sets.map((s) => Number(s.weight))))}</td><td>${fmt(epley(sets[0]))}</td></tr>`;
+         })
+         .join("")}</tbody></table></div>`
+     : '<p class="empty">Nenhuma série registrada.</p>'
+ }</div>
+ <div class="card stack"><h3>Treinos realizados</h3>${all.map((s) => `<div class="list-item row spread"><div><strong>Treino ${s.workout}</strong> <span class="muted">${dateLabel(s.date)}</span><div class="muted">${clock(s.duration_sec)} · ${fmt(s.data?.volume ?? 0)} kg de volume</div></div><div class="row"><button class="small" data-detail="${s.id}">Ver</button><button class="small danger" data-del-session="${s.id}" aria-label="Excluir sessão">Excluir</button></div></div>`).join("") || '<p class="empty">Nenhum treino concluído.</p>'}</div></div>`;
+        $("progressSelect").onchange = (e) => {
+          progressId = e.target.value;
+          renderProgress();
+        };
+        document.querySelectorAll("[data-del-session]").forEach(
+          (b) =>
+            (b.onclick = () => {
+              let s = all.find((x) => x.id === b.dataset.delSession);
+              if (
+                confirm("Excluir esta sessão e recalcular os recordes?") &&
+                applyMutations([{ table: "sessions", row: s, remove: true }])
+              )
+                render();
+            }),
+        );
+        document.querySelectorAll("[data-detail]").forEach(
+          (b) =>
+            (b.onclick = () => {
+              let s = all.find((x) => x.id === b.dataset.detail);
+              modal(
+                `<div class="stack"><div class="row spread"><h2>Treino ${s.workout} · ${dateLabel(s.date)}</h2><button id="closeDetail" class="quiet icon-btn">✕</button></div><p class="muted">${clock(s.duration_sec)} · ${fmt(s.data?.volume ?? 0)} kg</p>${(s.data.exercises || []).map((e) => `<div class="list-item"><h3>${esc(e.name)}</h3><p>${e.sets.map((x) => fmt(x.weight) + " kg × " + fmt(x.reps)).join(" · ")}</p>${e.observation ? `<p class="muted">${esc(e.observation)}</p>` : ""}</div>`).join("")}</div>`,
+              );
+              $("closeDetail").onclick = closeModal;
+            }),
+        );
+      }
+      // ===== Medidas =====
+      function measureUnit(k) {
+        return k === "peso" ? "kg" : k === "gordura" ? "%" : "cm";
+      }
+      function renderMeasures() {
+        let measurements = sortedMeasurements(),
+          editing = measurements.find((x) => x.id === editMeasure),
+          points = [...measurements]
+            .reverse()
+            .filter((m) => m[measureField] != null)
+            .map((m) => ({ date: m.date, y: Number(m[measureField]) }));
+        $("main").innerHTML =
+          `<div class="stack"><h2>Medidas</h2><form id="measureForm" class="card stack"><div class="section-title"><h3>${editing ? "Editar medição" : "Nova medição"}</h3>${editing ? '<button type="button" class="small" id="cancelMeasure">Cancelar</button>' : ""}</div>
+ <label>Data<input type="date" name="date" required value="${esc(editing?.date || localDate())}"></label><div class="grid2">${Object.entries(
+   FIELDS,
+ )
+   .map(
+     ([k, label]) =>
+       `<label>${label}${k === "peso" || k === "gordura" ? "" : " (cm)"}<input type="number" min="0" max="${k === "gordura" ? 100 : 10000}" step="any" inputmode="decimal" name="${k}" value="${esc(editing?.[k] ?? "")}" placeholder="—"></label>`,
+   )
+   .join(
+     "",
+   )}</div><button class="primary full" type="submit">Salvar medição</button><small>Preencha somente as medidas que desejar registrar.</small></form>
+ <div class="card stack"><h3>Evolução</h3><label>Medida<select id="measureSelect">${Object.entries(
+   FIELDS,
+ )
+   .map(
+     ([k, l]) =>
+       `<option value="${k}" ${measureField === k ? "selected" : ""}>${l}</option>`,
+   )
+   .join("")}</select></label>${chart(points, measureUnit(measureField))}</div>
+ <div class="card stack"><h3>Histórico de medidas</h3>${
+   measurements
+     .map((m, i) => {
+       let prev = measurements[i + 1];
+       return `<div class="list-item stack"><div class="measure-head"><strong>${dateLabel(m.date)}</strong><div class="row"><button data-edit-measure="${m.id}">Editar</button><button data-del-measure="${m.id}" class="danger">Excluir</button></div></div><div class="measure-values">${Object.keys(
+         FIELDS,
+       )
+         .filter((k) => m[k] != null)
+         .map((k) => {
+           let delta =
+             prev?.[k] != null ? Number(m[k]) - Number(prev[k]) : null;
+           return `<div><small>${FIELDS[k]}</small><div><strong>${fmt(m[k])} ${measureUnit(k)}</strong> ${delta != null ? `<span class="${delta > 0 ? "good" : delta < 0 ? "bad" : "muted"}">${delta > 0 ? "+" : ""}${fmt(delta)}</span>` : ""}</div></div>`;
+         })
+         .join("")}</div></div>`;
+     })
+     .join("") || '<p class="empty">Nenhuma medição registrada.</p>'
+ }<p class="note">Variação contra o registro imediatamente anterior; verde indica aumento e vermelho, redução, não necessariamente melhora ou piora.</p></div></div>`;
+        if ($("cancelMeasure"))
+          $("cancelMeasure").onclick = () => {
+            editMeasure = null;
+            render();
+          };
+        $("measureSelect").onchange = (e) => {
+          measureField = e.target.value;
+          let form = $("measureForm"),
+            draft = Object.fromEntries(new FormData(form));
+          renderMeasures();
+          for (let [k, v] of Object.entries(draft))
+            $("measureForm").elements[k].value = v;
+        };
+        $("measureForm").onsubmit = (e) => {
+          e.preventDefault();
+          let f = Object.fromEntries(new FormData(e.target)),
+            row = { id: editing?.id || uuid(), user_id: user.id, date: f.date };
+          for (let k of Object.keys(FIELDS)) {
+            if (
+              f[k] !== "" &&
+              !validNumber(f[k], k === "gordura" ? 100 : 10000)
+            )
+              return toast("Valor inválido em " + FIELDS[k]);
+            row[k] = f[k] === "" ? null : Number(f[k]);
+          }
+          if (Object.keys(FIELDS).every((k) => row[k] === null))
+            return toast("Preencha pelo menos uma medida.");
+          if (applyMutations([{ table: "measurements", row }])) {
+            editMeasure = null;
+            render();
+            toast("Medição salva.");
+          }
+        };
+        document.querySelectorAll("[data-edit-measure]").forEach(
+          (b) =>
+            (b.onclick = () => {
+              editMeasure = b.dataset.editMeasure;
+              render();
+              window.scrollTo(0, 0);
+            }),
+        );
+        document.querySelectorAll("[data-del-measure]").forEach(
+          (b) =>
+            (b.onclick = () => {
+              let m = measurements.find((x) => x.id === b.dataset.delMeasure);
+              if (
+                confirm("Excluir esta medição?") &&
+                applyMutations([
+                  { table: "measurements", row: m, remove: true },
+                ])
+              ) {
+                if (editMeasure === m.id) editMeasure = null;
+                render();
+              }
+            }),
+        );
+      }
+      // ===== Configurações / backup =====
+      $("settings").onclick = () =>
+        modal(
+          `<div class="stack"><div class="row spread"><h2>Configurações</h2><button id="closeSettings" class="quiet icon-btn">✕</button></div><p class="muted">${esc(user.email)}</p><label>Descanso automático<select id="restSetting">${[60, 90, 120].map((x) => `<option value="${x}" ${state.restSeconds === x ? "selected" : ""}>${x} segundos</option>`).join("")}</select></label><button id="syncNow">Sincronizar agora</button><button id="exportBackup">Exportar backup</button><button id="importBackup">Importar backup</button><p class="note">O JSON contém seus dados pessoais e o treino em andamento. Guarde-o em local seguro. A importação mescla registros por ID, sem apagar os demais.</p><div class="divider"></div><button id="logout" class="danger">Sair</button></div>`,
+        );
+      $("modal").addEventListener("click", (e) => {
+        if (e.target.id === "closeSettings") closeModal();
+        if (e.target.id === "syncNow") {
+          closeModal();
+          reconnect();
+          toast("Tentando sincronizar…");
+        }
+        if (e.target.id === "exportBackup") exportBackup();
+        if (e.target.id === "importBackup") $("importFile").click();
+        if (e.target.id === "logout") logout();
+      });
+      $("modal").addEventListener("change", (e) => {
+        if (e.target.id === "restSetting") {
+          if (change((s) => (s.restSeconds = Number(e.target.value))))
+            toast("Descanso atualizado.");
+        }
+      });
+      async function logout() {
+        if (!user) return;
+        if (
+          Object.keys(state.pending).length &&
+          !confirm(
+            "Há alterações aguardando sincronização. Elas permanecem neste aparelho e serão enviadas ao entrar de novo na mesma conta. Sair?",
+          )
+        )
+          return;
+        try {
+          if (navigator.onLine && client) {
+            let { error } = await client.auth.signOut({ scope: "local" });
+            if (error) throw error;
+          } else {
+            localStorage.removeItem(AUTH_KEY);
+            localStorage.removeItem(AUTH_KEY + "-code-verifier");
+            client?.auth.stopAutoRefresh();
+          }
+          showLogin();
+          location.reload();
+        } catch (e) {
+          toast("Não foi possível sair: " + errorMessage(e));
+        }
+      }
+      function exportBackup() {
+        let backup = {
+          format: "workout-backup",
+          version: 1,
+          owner: user.id,
+          exported_at: new Date().toISOString(),
+          exercises: state.exercises,
+          sessions: state.sessions,
+          measurements: state.measurements,
+          restSeconds: state.restSeconds,
+          draft: state.draft,
+          pending: state.pending,
+        };
+        let url = URL.createObjectURL(
+          new Blob([JSON.stringify(backup, null, 2)], {
+            type: "application/json",
+          }),
+        );
+        let a = document.createElement("a");
+        a.href = url;
+        a.download = "workout-backup-" + localDate() + ".json";
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+        toast("Backup exportado.");
+      }
+      const isUUID = (x) =>
+        typeof x === "string" &&
+        /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+          x,
+        );
+      const validDate = (x) =>
+        typeof x === "string" && Number.isFinite(Date.parse(x));
+      const validDay = (x) =>
+        typeof x === "string" &&
+        /^\d{4}-\d{2}-\d{2}$/.test(x) &&
+        validDate(x) &&
+        new Date(x + "T00:00:00Z").toISOString().slice(0, 10) === x;
+      function validateBackup(b) {
+        if (
+          b?.format !== "workout-backup" ||
+          b.version !== 1 ||
+          b.owner !== user.id
+        )
+          throw new Error("Backup inválido ou pertencente a outra conta.");
+        const textField = (v, max = 2000) =>
+          typeof v === "string" && v.length <= max;
+        const own = (r) => isUUID(r?.id) && r.user_id === user.id;
+        const exercise = (e) =>
+          own(e) &&
+          Object.hasOwn(WORKOUTS, e.workout) &&
+          textField(e.name, 120) &&
+          e.name.trim() &&
+          textField(e.muscle_group, 80) &&
+          textField(e.equipment, 80) &&
+          textField(e.target, 50) &&
+          textField(e.video_url) &&
+          (!e.video_url || safeURL(e.video_url)) &&
+          Number.isInteger(e.position) &&
+          e.position >= 0 &&
+          e.position < 1000000;
+        const session = (s) =>
+          own(s) &&
+          validDate(s.date) &&
+          Object.hasOwn(WORKOUTS, s.workout) &&
+          Number.isInteger(s.duration_sec) &&
+          s.duration_sec >= 0 &&
+          s.data &&
+          Array.isArray(s.data.exercises) &&
+          s.data.exercises.length > 0 &&
+          s.data.exercises.every(
+            (e) =>
+              isUUID(e.id) &&
+              textField(e.name, 120) &&
+              textField(e.observation ?? "", 160) &&
+              Array.isArray(e.sets) &&
+              e.sets.length > 0 &&
+              e.sets.length <= 20 &&
+              e.sets.every(validSet),
+          ) &&
+          validNumber(s.data.volume, 1e12);
+        const measure = (m) =>
+          own(m) &&
+          validDay(m.date) &&
+          Object.keys(FIELDS).every(
+            (k) =>
+              m[k] == null || validNumber(m[k], k === "gordura" ? 100 : 10000),
+          );
+        const checks = {
+          exercises: exercise,
+          sessions: session,
+          measurements: measure,
+        };
+        for (let t of TABLES) {
+          if (
+            !Array.isArray(b[t]) ||
+            b[t].length > 100000 ||
+            !b[t].every(checks[t]) ||
+            new Set(b[t].map((x) => x.id)).size !== b[t].length
+          )
+            throw new Error("Dados inválidos em " + t);
+        }
+        // Sanitiza os objetos: só colunas conhecidas são enviadas ao banco.
+        const clean = (table, row) => {
+          let keys =
+            table === "exercises"
+              ? [
+                  "id",
+                  "user_id",
+                  "workout",
+                  "name",
+                  "muscle_group",
+                  "equipment",
+                  "target",
+                  "video_url",
+                  "position",
+                ]
+              : table === "sessions"
+                ? ["id", "user_id", "date", "workout", "duration_sec", "data"]
+                : ["id", "user_id", "date", ...Object.keys(FIELDS)];
+          return Object.fromEntries(keys.map((k) => [k, row[k] ?? null]));
+        };
+        let result = { ...b };
+        TABLES.forEach((t) => (result[t] = b[t].map((r) => clean(t, r))));
+        if (b.draft != null) {
+          let d = b.draft;
+          if (
+            !isUUID(d.id) ||
+            !Object.hasOwn(WORKOUTS, d.workout) ||
+            !validDate(d.startedAt) ||
+            !Array.isArray(d.exercises) ||
+            !d.exercises.every(
+              (e) =>
+                exercise(e) &&
+                textField(e.observation ?? "", 160) &&
+                Array.isArray(e.sets) &&
+                e.sets.length > 0 &&
+                e.sets.length <= 20 &&
+                e.sets.every(
+                  (s) =>
+                    typeof s.done === "boolean" &&
+                    (s.weight === "" || validNumber(s.weight)) &&
+                    (s.reps === "" || validNumber(s.reps, 999)) &&
+                    (!s.done || validSet(s)),
+                ),
+            )
+          )
+            throw new Error("Treino em andamento inválido.");
+          result.draft = { ...d, restUntil: null };
+        }
+        let deletes = [];
+        for (let op of Object.values(b.pending || {})) {
+          if (op?.remove === true && TABLES.includes(op.table) && isUUID(op.id))
+            deletes.push({ table: op.table, row: { id: op.id }, remove: true });
+        }
+        result.deletes = deletes;
+        return result;
+      }
+      $("importFile").onchange = async (e) => {
+        let f = e.target.files?.[0],
+          uid = user?.id;
+        e.target.value = "";
+        if (!f || !uid) return;
+        try {
+          if (f.size > 20 * 1024 * 1024)
+            throw new Error("Backup maior que 20 MB.");
+          let b = JSON.parse(await f.text());
+          if (user?.id !== uid) return;
+          let restored = validateBackup(b);
+          if (
+            !confirm(
+              "Importar " +
+                restored.exercises.length +
+                " exercícios, " +
+                restored.sessions.length +
+                " sessões e " +
+                restored.measurements.length +
+                " medições? IDs iguais serão substituídos e as exclusões pendentes do backup serão aplicadas.",
+            )
+          )
+            return;
+          let restoreDraft =
+            restored.draft &&
+            !restored.sessions.some((s) => s.id === restored.draft.id) &&
+            !state.sessions.some((s) => s.id === restored.draft.id) &&
+            (!state.draft ||
+              confirm(
+                "Substituir o treino em andamento pelo treino do backup?",
+              ));
+          if (
+            !change((s) => {
+              for (let t of TABLES)
+                for (let r of restored[t]) mutation(s, t, r);
+              for (let op of restored.deletes)
+                mutation(s, op.table, op.row, true);
+              if (restoreDraft) s.draft = restored.draft;
+              if ([60, 90, 120].includes(restored.restSeconds))
+                s.restSeconds = restored.restSeconds;
+            })
+          )
+            return;
+          if (state.draft) selectedWorkout = state.draft.workout;
+          preview = null;
+          closeModal();
+          render();
+          requestSync();
+          toast("Backup restaurado. A sincronização ocorrerá automaticamente.");
+        } catch (err) {
+          toast("Importação recusada: " + errorMessage(err));
+        }
+      };
+      // Manifest inline opcional: alguns navegadores aceitam data:; outros oferecem
+      // apenas o atalho de tela inicial. Um service worker real exige um JS servido
+      // por URL HTTP(S) da mesma origem — blob/data/inline não podem ser registrados.
+      // A arquitetura de arquivo único preserva o cache de dados em localStorage.
+      function optionalManifest() {
+        try {
+          const icon =
+            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="38" fill="#111419"/><text x="96" y="133" font-size="115" font-family="Arial" font-weight="900" text-anchor="middle" fill="#c7f36b">W</text></svg>';
+          const manifest = {
+            name: "Workout",
+            short_name: "Workout",
+            id: location.pathname,
+            start_url: location.href.split("#")[0],
+            scope: new URL(".", location.href).href,
+            display: "standalone",
+            background_color: "#0e1116",
+            theme_color: "#111419",
+            icons: [
+              {
+                src: "data:image/svg+xml," + encodeURIComponent(icon),
+                sizes: "192x192",
+                type: "image/svg+xml",
+                purpose: "any",
+              },
+            ],
+          };
+          let link = document.createElement("link");
+          link.rel = "manifest";
+          link.href =
+            "data:application/manifest+json," +
+            encodeURIComponent(JSON.stringify(manifest));
+          document.head.append(link);
+        } catch {}
+      }
+      optionalManifest();
+      restoreAuth();
+    </script>
+  </body>
+</html>
